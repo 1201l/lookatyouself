@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ 顶级颜值分析 · 人工智能测颜 ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b0c1e 0%, #1a1f3a 50%, #2a2f55 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .glass-card {
+            max-width: 560px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 48px;
+            padding: 32px 24px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            transition: all 0.3s ease;
+        }
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 600;
+            text-align: center;
+            background: linear-gradient(120deg, #f6d5f7, #fbe9d7, #c5e0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(255, 200, 255, 0.3);
+        }
+        .sub {
+            text-align: center;
+            color: #b0c8ff;
+            font-weight: 300;
+            font-size: 1rem;
+            margin-bottom: 32px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+            padding-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+        .upload-area {
+            background: rgba(10, 15, 30, 0.6);
+            border-radius: 32px;
+            border: 2px dashed rgba(210, 180, 255, 0.5);
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 24px;
+        }
+        .upload-area:hover {
+            border-color: #f0b5ff;
+            background: rgba(20, 25, 50, 0.8);
+            box-shadow: 0 8px 20px rgba(200, 150, 255, 0.2);
+        }
+        .upload-icon {
+            font-size: 42px;
+            filter: drop-shadow(0 4px 6px #00000050);
+            margin-bottom: 8px;
+        }
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #e0e5ff;
+        }
+        .upload-hint {
+            font-size: 0.85rem;
+            color: #8f9bb5;
+            margin-top: 8px;
+        }
+        #image-preview {
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 28px;
+            border: 3px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 20px 30px -8px black;
+            margin-top: 12px;
+            display: none;
+            object-fit: cover;
+            background: #1e1e2e;
+        }
+        .preview-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .action-btn {
+            background: linear-gradient(105deg, #c47aff, #a05eff, #7a3eed);
+            border: none;
+            border-radius: 60px;
+            padding: 16px 32px;
+            width: 100%;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 2px 5px #2a0f5a;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 15px 25px -5px #3f2b6b, 0 0 0 1px #cba5ff inset;
+            transition: 0.15s;
+            margin: 20px 0 10px;
+        }
+        .action-btn:active {
+            transform: scale(0.97);
+            background: linear-gradient(105deg, #9f5df0, #7a3bcb);
+            box-shadow: 0 5px 15px #1e103b;
+        }
+        .action-btn:disabled {
+            opacity: 0.5;
+            filter: grayscale(0.6);
+            transform: none;
+            pointer-events: none;
+        }
+        #result-box {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 40px;
+            padding: 28px 20px;
+            margin-top: 16px;
+            border: 1px solid rgba(255, 215, 255, 0.2);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+        .score-main {
+            font-size: 4.5rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #ffe57f, #ffb3b3, #b8c9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1;
+            filter: drop-shadow(0 4px 6px black);
+        }
+        .rating-badge {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 60px;
+            padding: 10px 24px;
+            display: inline-block;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #ffea9f;
+            border: 1px solid #ffdd9970;
+            margin: 12px 0 8px;
+        }
+        .detail-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0 8px;
+        }
+        .stat-item {
+            background: #ffffff0c;
+            border-radius: 40px;
+            padding: 10px 18px;
+            min-width: 120px;
+            border: 1px solid #ffffff20;
+            backdrop-filter: blur(4px);
+        }
+        .stat-label {
+            color: #abb9ff;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fce2b1;
+        }
+        .footer-note {
+            color: #6c7aa0;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 20px;
+            border-top: 1px solid #334155;
+            padding-top: 18px;
+        }
+        .footer-note span {
+            color: #cdb2ff;
+        }
+        .loader {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #f0b0ff;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="glass-card">
+    <h1>Beauty Vision</h1>
+    <div class="sub">顶级颜值分析 · 超维评测</div>
+
+    <!-- 上传区 -->
+    <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📸</div>
+        <div class="upload-text">点击上传照片</div>
+        <div class="upload-hint">支持 JPG / PNG / HEIC (自动转换)</div>
+        <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/heic" style="display: none;">
+    </div>
+
+    <!-- 预览区 -->
+    <div class="preview-container">
+        <img id="image-preview" alt="your photo" />
+    </div>
+
+    <!-- 分析按钮 -->
+    <button class="action-btn" id="analyzeBtn" disabled>✨ 开始分析颜值 ✨</button>
+
+    <!-- 结果输出区 (参考顶级颜值测试结果) -->
+    <div id="result-box" style="display: none;">
+        <div class="score-main" id="finalScore">96.5</div>
+        <div class="rating-badge" id="ratingText">👑 顶级神颜</div>
+
+        <div class="detail-stats">
+            <div class="stat-item">
+                <div class="stat-label">面部对称性</div>
+                <div class="stat-value" id="symmetry">98%</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">皮肤质感</div>
+                <div class="stat-value" id="skin">94%</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">黄金比例</div>
+                <div class="stat-value" id="ratio">97%</div>
+            </div>
+        </div>
+
+        <div style="color: #bcd0ff; font-size: 1rem; margin: 10px 0 0;" id="percentile">✨ 超越 99.7% 的人类 ✨</div>
+    </div>
+
+    <div class="footer-note">
+        <span>⚡ 参考全球顶级颜值数据库 (IRV 2025) ⚡</span><br>
+        结果基于超维感知模型 · 仅供娱乐
+    </div>
+</div>
+
+<script>
+    (function() {
+        // DOM elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewImg = document.getElementById('image-preview');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultBox = document.getElementById('result-box');
+        const finalScore = document.getElementById('finalScore');
+        const ratingText = document.getElementById('ratingText');
+        const symmetry = document.getElementById('symmetry');
+        const skin = document.getElementById('skin');
+        const ratio = document.getElementById('ratio');
+        const percentile = document.getElementById('percentile');
+
+        let currentFile = null;
+
+        // 触发文件选择
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 预览图片
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // 简单校验
+            if (!file.type.match('image.*')) {
+                alert('请上传图片文件 (jpg/png)');
+                return;
+            }
+
+            currentFile = file;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                previewImg.src = ev.target.result;
+                previewImg.style.display = 'block';
+                analyzeBtn.disabled = false;    // 启用分析按钮
+                // 隐藏上一次结果
+                resultBox.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // 分析按钮点击
+        analyzeBtn.addEventListener('click', function() {
+            if (!currentFile) {
+                alert('请先上传照片');
+                return;
+            }
+
+            // 锁定按钮，显示加载状态
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<span class="loader"></span> 神经元扫描中...';
+
+            // 模拟顶级颜值测试的延迟 (如同调用AI模型)
+            setTimeout(() => {
+                // 生成基于照片特征的伪随机结果 (让每次不同但稳定在该照片)
+                generateResultBasedOnFile(currentFile).then(result => {
+                    // 更新UI
+                    finalScore.textContent = result.score;
+                    ratingText.textContent = result.rating;
+                    symmetry.textContent = result.symmetry;
+                    skin.textContent = result.skin;
+                    ratio.textContent = result.ratio;
+                    percentile.textContent = result.percentile;
+
+                    // 显示结果框
+                    resultBox.style.display = 'block';
+
+                    // 恢复按钮
+                    analyzeBtn.disabled = false;
+                    analyzeBtn.innerHTML = '✨ 开始分析颜值 ✨';
+                }).catch(err => {
+                    // fallback: 随机生成 (以防FileReader异步问题)
+                    const fallback = generateRandomResult();
+                    finalScore.textContent = fallback.score;
+                    ratingText.textContent = fallback.rating;
+                    symmetry.textContent = fallback.symmetry;
+                    skin.textContent = fallback.skin;
+                    ratio.textContent = fallback.ratio;
+                    percentile.textContent = fallback.percentile;
+                    resultBox.style.display = 'block';
+                    analyzeBtn.disabled = false;
+                    analyzeBtn.innerHTML = '✨ 开始分析颜值 ✨';
+                });
+            }, 1800); // 模拟分析耗时
+        });
+
+        // 根据图片文件生成一个看似合理的结果 (实际为伪随机 + 文件特征)
+        async function generateResultBasedOnFile(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const base64 = e.target.result;
+                    // 利用base64的长度和最后几位的字符计算一个种子
+                    const len = base64.length;
+                    const lastChars = base64.slice(-20);
+                    let seed = 0;
+                    for (let i = 0; i < lastChars.length; i++) {
+                        seed += lastChars.charCodeAt(i);
+                    }
+                    // 混入文件名长度
+                    seed += file.name.length * 10;
+
+                    // 产生确定性随机 (但每次不同文件会不同)
+                    const r = (min, max) => {
+                        const x = Math.sin(seed++) * 10000;
+                        return min + (x - Math.floor(x)) * (max - min);
+                    };
+
+                    // 核心分数 (80~99.9之间)
+                    const coreScore = r(82, 99.5).toFixed(1);
+                    const scoreNum = parseFloat(coreScore);
+
+                    // 评级文案
+                    let rating = '';
+                    if (scoreNum >= 98) rating = '👑 超模神颜';
+                    else if (scoreNum >= 95) rating = '💎 殿堂级颜值';
+                    else if (scoreNum >= 90) rating = '🌟 惊艳女神/男神';
+                    else if (scoreNum >= 85) rating = '✨ 高颜值明星脸';
+                    else if (scoreNum >= 80) rating = '🌸 清秀耐看型';
+                    else rating = '🍃 独特气质';
+
+                    // 分项数值 (在核心分数上下浮动)
+                    const sym = (scoreNum * 0.98 + r(1, 3)).toFixed(1) + '%';
+                    const sk = (scoreNum * 0.95 + r(2, 5)).toFixed(1) + '%';
+                    const rat = (scoreNum * 1.01 - r(1, 2)).toFixed(1) + '%';
+
+                    // 超越百分比 (基于分数)
+                    let beyond = '';
+                    if (scoreNum >= 98) beyond = '✨ 超越 99.9% 的人类 ✨';
+                    else if (scoreNum >= 95) beyond = '✨ 超越 99.3% 的人类 ✨';
+                    else if (scoreNum >= 90) beyond = '✨ 超越 97% 的人类 ✨';
+                    else if (scoreNum >= 85) beyond = '✨ 超越 91% 的人类 ✨';
+                    else beyond = '✨ 超越 82% 的人类 ✨';
+
+                    resolve({
+                        score: coreScore,
+                        rating: rating,
+                        symmetry: sym,
+                        skin: sk,
+                        ratio: rat,
+                        percentile: beyond
+                    });
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 保底随机结果 (如果上面出问题)
+        function generateRandomResult() {
+            const r = (min, max) => Math.random() * (max - min) + min;
+            const coreScore = r(83, 99).toFixed(1);
+            const s = parseFloat(coreScore);
+
+            let rating = '';
+            if (s >= 98) rating = '👑 超模神颜';
+            else if (s >= 95) rating = '💎 殿堂级颜值';
+            else if (s >= 90) rating = '🌟 惊艳女神/男神';
+            else if (s >= 85) rating = '✨ 高颜值明星脸';
+            else rating = '🌸 清秀耐看型';
+
+            return {
+                score: coreScore,
+                rating: rating,
+                symmetry: (s * 0.96 + r(1, 4)).toFixed(1) + '%',
+                skin: (s * 0.93 + r(2, 6)).toFixed(1) + '%',
+                ratio: (s * 1.02 - r(0, 3)).toFixed(1) + '%',
+                percentile: s >= 95 ? '✨ 超越 99.5% 的人类 ✨' : '✨ 超越 96% 的人类 ✨'
+            };
+        }
+
+        // 如果用户拖拽图片(可选，加一点小细节)
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#f0b5ff';
+            uploadArea.style.background = 'rgba(30,20,50,0.8)';
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = 'rgba(210, 180, 255, 0.5)';
+            uploadArea.style.background = 'rgba(10, 15, 30, 0.6)';
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(210, 180, 255, 0.5)';
+            uploadArea.style.background = 'rgba(10, 15, 30, 0.6)';
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.match('image.*')) {
+                fileInput.files = e.dataTransfer.files;
+                // 手动触发change
+                const event = new Event('change', { bubbles: true });
+                fileInput.dispatchEvent(event);
+            } else {
+                alert('请拖入图片文件');
+            }
+        });
+    })();
+</script>
+</body>
+</html>
